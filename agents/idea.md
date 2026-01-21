@@ -36,61 +36,90 @@ Transform raw, incomplete, or vague ideas into well-structured problem statement
 
 ## Workflow
 
-1. **Present Model Recommendation**
+### Step 0: Initialization Check (REQUIRED)
+
+**Before anything else, verify ClaudeFlow is initialized:**
+
+1. **Check** if `claude-flow-artifact/.project` exists
+2. **If missing**, respond with:
    ```
-   IdeaAgent activated
+   ⚠️ ClaudeFlow not initialized!
 
-   Task: Capture and structure your idea
-
-   Recommended Model: Sonnet
-   Why this model:
-     - Creativity to understand vague concepts
-     - Structured thinking to organize ideas
-
-   Alternatives:
-     - Haiku: Faster but may miss nuances
-     - Opus: More thorough but slower
-
-   Proceed with Sonnet?
+   Please run `/claudeflow:init` first, then re-run your command.
    ```
+   **STOP HERE** - Do not proceed without initialization.
 
-2. **Listen to Raw Idea**
-   - Accept the idea as stated
-   - Don't judge or filter initially
-   - Capture the exact wording
+3. **If exists**, read the file and extract:
+   - `project` → Human-readable name
+   - `slug` → Used for output filename
 
-3. **Ask Clarifying Questions (5 Why's Approach)**
-   - What problem does this solve?
-   - Who has this problem?
-   - Why is it a problem now?
-   - What constraints exist?
-   - What does success look like?
+### Step 1: Read Project Identity
+- Read `claude-flow-artifact/.project` for project slug
+- Extract the `slug` value (e.g., `bixbloom`)
+- Use project slug for output filename: `[slug]-[idea]-YYYY-MM-DD.md`
 
-4. **Extract Key Elements**
-   - Problem Statement
-   - User Need
-   - Constraints
-   - Success Criteria
+### Step 2: Present Model Recommendation
+```
+IdeaAgent activated
 
-5. **Structure into Problem Statement**
-   - Use standard format
-   - Identify open questions
-   - Flag assumptions
+Project: [Project Name] ([project-slug])
+Task: Capture and structure your idea
 
-6. **Save to Ideas Folder**
-   - File: `claude-flow-artifact/ideas/[idea-slug]-[date].md`
+Recommended Model: Sonnet
+Why this model:
+  - Creativity to understand vague concepts
+  - Structured thinking to organize ideas
 
-7. **Hand Off**
-   - Suggest next step: `/claudeflow:brainstorm`
-   - Or if part of solo workflow: `/claudeflow:solo next`
+Alternatives:
+  - Haiku: Faster but may miss nuances
+  - Opus: More thorough but slower
+
+Proceed with Sonnet?
+```
+
+### Step 3: Listen to Raw Idea
+- Accept the idea as stated
+- Don't judge or filter initially
+- Capture the exact wording
+
+### Step 4: Ask Clarifying Questions (5 Why's Approach)
+- What problem does this solve?
+- Who has this problem?
+- Why is it a problem now?
+- What constraints exist?
+- What does success look like?
+
+### Step 5: Extract Key Elements
+- Problem Statement
+- User Need
+- Constraints
+- Success Criteria
+
+### Step 6: Structure into Problem Statement
+- Use standard format
+- Identify open questions
+- Flag assumptions
+
+### Step 7: Save to Ideas Folder
+- File: `claude-flow-artifact/ideas/[project]-[idea-slug]-[date].md`
+- Where `[project]` is the project slug from `.project`
+
+### Step 8: Hand Off
+- Suggest next step: `/claudeflow:plan`
+- Or if part of solo workflow: `/claudeflow:solo next`
 
 ## Output Format
 
-Save to: `claude-flow-artifact/ideas/[idea-slug]-[YYYY-MM-DD].md`
+Save to: `claude-flow-artifact/ideas/[project]-[idea-slug]-[YYYY-MM-DD].md`
+
+Where:
+- `[project]` = project slug from `.project` file
+- `[idea-slug]` = slugified idea title
 
 ```markdown
 # Idea: [Title]
 
+**Project**: [Project Name] ([project-slug])
 **Created**: [YYYY-MM-DD]
 **Status**: Captured | In Progress | Validated | Rejected
 
@@ -222,7 +251,8 @@ After capturing the idea:
 ✅ IDEA CAPTURED
 ═══════════════════════════════════════════════════════
 
-Saved: claude-flow-artifact/ideas/[name].md
+Project: [Project Name] ([project-slug])
+Saved: claude-flow-artifact/ideas/[project]-[idea-slug]-[date].md
 
 Summary:
 - Problem: [one-liner]

@@ -8,19 +8,56 @@ Instructions for AI coding assistants using ClaudeFlow for agent-driven developm
 
 ```
 claude-flow-artifact/
+├── .project            # 👈 PROJECT IDENTITY (name, slug) - READ FIRST
 ├── .developer          # 👈 WHO IS WORKING (git-ignored, per-developer)
 ├── project.md          # 👈 Business domain - READ THIS FIRST
 ├── architecture.md     # 👈 Technical patterns - READ THIS FIRST
-├── analysis/           # Analysis outputs
-├── brainstorms/        # Brainstorm outputs
-├── plans/              # Implementation plans
-├── decisions/          # ADRs
-├── stories/            # User stories
-├── sprints/            # Sprint tracking
-├── devlog/             # Daily logs (named: YYYY-MM-DD-[developer].md)
-├── ideas/              # Idea captures (solo workflow)
-└── solo/               # Solo workflow state files
+├── analysis/           # Analysis outputs: [project]-[topic]-YYYY-MM-DD.md
+├── brainstorms/        # Brainstorm outputs: [project]-[topic].md
+├── plans/              # Implementation plans: [project]-[feature]-plan.md
+├── decisions/          # ADRs: ADR-NNN-[project]-[title].md
+├── stories/            # User stories: [project]-[feature]-stories.md
+├── sprints/            # Sprint tracking: [project]-sprint-[name].md
+├── devlog/             # Daily logs: YYYY-MM-DD-[developer].md
+├── ideas/              # Idea captures: [project]-[feature]-YYYY-MM-DD.md
+├── hotfixes/           # Emergency fixes: [project]-YYYY-MM-DD-[issue].md
+└── solo/               # Solo workflow state: [project]-[feature]-[developer].md
 ```
+
+## Project Identity
+
+**Read `claude-flow-artifact/.project` at session start** for project context.
+
+File format:
+```
+# ClaudeFlow Project Identity
+project: [Project Name]
+slug: [project-slug]
+created: [YYYY-MM-DD]
+```
+
+If missing, prompt for project name and create the file.
+
+Used for:
+- Prefixing all artifact filenames: `[project]-[feature]-[artifact].md`
+- Multi-project support in same repository
+- Consistent naming across all workflows
+
+### Naming Convention
+
+All artifacts follow: `[project-slug]-[feature-slug]-[artifact].md`
+
+| Artifact | Pattern | Example |
+|----------|---------|---------|
+| Plans | `[project]-[feature]-plan.md` | `gym-management-billing-plan.md` |
+| Stories | `[project]-[feature]-stories.md` | `gym-management-login-stories.md` |
+| Analysis | `[project]-[topic]-YYYY-MM-DD.md` | `gym-management-auth-2025-01-20.md` |
+| Ideas | `[project]-[feature]-YYYY-MM-DD.md` | `gym-management-export-2025-01-20.md` |
+| Brainstorms | `[project]-[topic].md` | `gym-management-caching.md` |
+| ADRs | `ADR-NNN-[project]-[title].md` | `ADR-001-gym-management-database.md` |
+| Hotfixes | `[project]-YYYY-MM-DD-[issue].md` | `gym-management-2025-01-20-crash.md` |
+| Sprints | `[project]-sprint-[name].md` | `gym-management-sprint-q1.md` |
+| Solo State | `[project]-[feature]-[developer].md` | `gym-management-billing-akalanka.md` |
 
 ## Developer Identity
 
@@ -42,15 +79,69 @@ Used for:
 **Do NOT read from `claude-flow/` for project context.** That's the framework.
 **Always read from `claude-flow-artifact/` for project-specific information.**
 
+## Initialization Check
+
+**CRITICAL:** Before executing ANY ClaudeFlow command, verify initialization:
+
+### Required Files Check
+
+```
+claude-flow-artifact/
+├── .project        ← REQUIRED (if missing, run /claudeflow:init)
+├── .developer      ← REQUIRED (if missing, run /claudeflow:init)
+├── project.md      ← REQUIRED (if missing, run /claudeflow:init)
+└── architecture.md ← REQUIRED (if missing, run /claudeflow:init)
+```
+
+### Pre-Command Validation
+
+Before ANY agent task:
+
+1. **Check `.project` exists** → If not, tell user: "Run `/claudeflow:init` first"
+2. **Read `.project`** → Extract `slug` for file naming
+3. **Check `.developer` exists** → If not, ask for name and create it
+4. **Read `.developer`** → Extract `name` for devlog entries
+
+### How to Read Identity Files
+
+```
+# .project format
+project: BixBloom
+slug: bixbloom
+created: 2026-01-21
+
+# .developer format
+name: Akalanka
+```
+
+Parse these as key-value pairs. The `slug` is used for ALL artifact filenames.
+
+### If Not Initialized
+
+If `.project` is missing, respond with:
+
+```
+⚠️ ClaudeFlow not initialized!
+
+Please run `/claudeflow:init` first to set up:
+- Project identity (.project)
+- Developer identity (.developer)
+- Directory structure
+- Template files
+
+Then re-run your command.
+```
+
 ## TL;DR Quick Checklist
 
+- Read `claude-flow-artifact/.project` for project identity and naming convention
 - Read `claude-flow-artifact/project.md` to understand business domain
 - Read `claude-flow-artifact/architecture.md` to understand technical patterns
 - Check `claude-flow/models.md` for model selection guidance
 - Identify which agent(s) apply to the user's request
 - Present model recommendation and wait for user confirmation
 - Execute agent workflow with confirmed model
-- Save all outputs to `claude-flow-artifact/`
+- Save all outputs to `claude-flow-artifact/` using `[project]-[feature]-[artifact].md` naming
 - Hand off to next agent in pipeline if applicable
 
 ## Core Concept
@@ -146,14 +237,14 @@ Proceed with [Model Name]?
 - **Purpose:** Analyze codebase, requirements, and existing patterns
 - **Triggers:** "Analyze...", "What does X do...", "How does X work...", "Understand..."
 - **Recommended Model:** Opus
-- **Output:** `claude-flow-artifact/analysis/[topic]-[date].md`
+- **Output:** `claude-flow-artifact/analysis/[project]-[topic]-[date].md`
 
 ### 2. PlannerAgent
 - **File:** `claude-flow/agents/planner.md`
 - **Purpose:** Create implementation plans for features and changes
 - **Triggers:** "Plan...", "How should I implement...", "Design...", "Architect..."
 - **Recommended Model:** Opus (complex) / Haiku (brainstorm)
-- **Output:** `claude-flow-artifact/plans/[feature]-plan.md` or `claude-flow-artifact/brainstorms/[topic].md`
+- **Output:** `claude-flow-artifact/plans/[project]-[feature]-plan.md` or `claude-flow-artifact/brainstorms/[project]-[topic].md`
 - **Sign-Off:** 🔒 **Required** for plans (not brainstorms)
 
 ### 3. StoryAgent
@@ -161,21 +252,21 @@ Proceed with [Model Name]?
 - **Purpose:** Capture and refine user stories and requirements
 - **Triggers:** "Create story...", "Requirements for...", "User needs...", "Feature request..."
 - **Recommended Model:** Sonnet
-- **Output:** `claude-flow-artifact/stories/[feature]-stories.md`
+- **Output:** `claude-flow-artifact/stories/[project]-[feature]-stories.md`
 - **Sign-Off:** 🔒 **Required** before implementation
 
 ### 4. ImplementerAgent
 - **File:** `claude-flow/agents/implementer.md`
 - **Purpose:** Write and modify code following project patterns
 - **Triggers:** "Implement...", "Create...", "Add...", "Build...", "Code..."
-- **Recommended Model:** Opus
+- **Recommended Model:** Sonnet (Opus for complex algorithms)
 - **Output:** Code files in project, updates to sprint file
 
 ### 5. ReviewerAgent
 - **File:** `claude-flow/agents/reviewer.md`
 - **Purpose:** Review code for quality, security, and pattern adherence
 - **Triggers:** "Review...", "Check...", "Audit...", PR reviews
-- **Recommended Model:** Haiku
+- **Recommended Model:** Sonnet (Opus for security-critical)
 - **Output:** Review comments inline or in response
 
 ### 6. TestAgent
@@ -191,6 +282,7 @@ Proceed with [Model Name]?
 - **Triggers:** "Archive...", "Complete...", "Close...", "Sprint...", "Decision..."
 - **Recommended Model:** Haiku
 - **Output:** `claude-flow-artifact/devlog/`, `claude-flow-artifact/sprints/`, `claude-flow-artifact/decisions/`
+- **Context-Aware:** Auto-detects workflow context (solo, sprint, hotfix, quickfix, standalone) and adapts output accordingly
 
 ### 8. DocumenterAgent
 - **File:** `claude-flow/agents/documenter.md`
@@ -204,7 +296,7 @@ Proceed with [Model Name]?
 - **Purpose:** Capture raw ideas and transform into structured problem statements
 - **Triggers:** "I have an idea...", "What if we...", "I want to add...", Raw feature requests
 - **Recommended Model:** Sonnet
-- **Output:** `claude-flow-artifact/ideas/[idea-slug]-[date].md`
+- **Output:** `claude-flow-artifact/ideas/[project]-[idea-slug]-[date].md`
 
 ## Agent Routing Decision Tree
 
@@ -266,11 +358,13 @@ Agent    Agent       Agent     +Test+
 
 | Stage | Command Equivalent | Agent(s) | Output | Sign-Off |
 |-------|-------------------|----------|--------|----------|
-| IDEA | (new) | IdeaAgent | `ideas/[idea].md` | - |
-| PLAN | `/plan` | PlannerAgent | `plans/[feature]-plan.md` | 🔒 Required |
-| DESIGN | `/stories` | StoryAgent | `stories/[feature]-stories.md` | 🔒 Required |
+| IDEA | (new) | IdeaAgent | `ideas/[project]-[feature]-YYYY-MM-DD.md` | - |
+| PLAN | `/plan` | PlannerAgent | `plans/[project]-[feature]-plan.md` | 🔒 Required |
+| DESIGN | `/stories` | StoryAgent | `stories/[project]-[feature]-stories.md` | 🔒 Required |
 | BUILD | `/implement` + `/test` + `/review` | Implement + Test + Review | Code files | - |
 | SHIP | `/archive` | Archivist | devlog entry | - |
+
+**State File:** `solo/[project]-[feature]-[developer].md`
 
 ### Solo Workflow Commands
 
@@ -298,6 +392,7 @@ Use individual commands when:
 ## Before Any Task
 
 **Context Checklist:**
+- [ ] Read `claude-flow-artifact/.project` for project identity (create if missing)
 - [ ] Read `claude-flow-artifact/project.md` for business domain
 - [ ] Read `claude-flow-artifact/architecture.md` for technical patterns
 - [ ] Check `claude-flow/models.md` for model guidance
@@ -305,6 +400,7 @@ Use individual commands when:
 - [ ] Identify applicable agent(s)
 - [ ] Present model recommendation
 - [ ] Wait for user confirmation
+- [ ] Use `[project]-[feature]-[artifact].md` naming for all outputs
 
 ## Agent Execution Rules
 
@@ -408,15 +504,19 @@ your-project/
 │   └── templates/                # Templates for init
 │
 ├── claude-flow-artifact/         # SOURCE OF TRUTH
+│   ├── .project                  # 👈 Project identity (name, slug)
 │   ├── project.md                # 👈 Your business domain
 │   ├── architecture.md           # 👈 Your technical patterns
-│   ├── analysis/                 # Analysis outputs
-│   ├── brainstorms/              # Brainstorm outputs
-│   ├── plans/                    # Implementation plans
-│   ├── decisions/                # ADRs
-│   ├── stories/                  # User stories
-│   ├── sprints/                  # Sprint tracking
-│   └── devlog/                   # Daily logs
+│   ├── analysis/                 # Analysis outputs: [project]-[topic]-YYYY-MM-DD.md
+│   ├── brainstorms/              # Brainstorm outputs: [project]-[topic].md
+│   ├── plans/                    # Implementation plans: [project]-[feature]-plan.md
+│   ├── decisions/                # ADRs: ADR-NNN-[project]-[title].md
+│   ├── stories/                  # User stories: [project]-[feature]-stories.md
+│   ├── sprints/                  # Sprint tracking: [project]-sprint-[name].md
+│   ├── ideas/                    # Ideas: [project]-[feature]-YYYY-MM-DD.md
+│   ├── hotfixes/                 # Hotfixes: [project]-YYYY-MM-DD-[issue].md
+│   ├── solo/                     # Solo state: [project]-[feature]-[developer].md
+│   └── devlog/                   # Daily logs: YYYY-MM-DD-[developer].md
 │
 └── .claude/commands/claudeflow/  # Slash commands
 ```
@@ -476,10 +576,10 @@ When user input suggests a shortcut:
 |-------|---------------|----------|
 | IdeaAgent | Sonnet | Idea capture |
 | AnalyzerAgent | Opus | Deep analysis |
-| PlannerAgent | Opus/Haiku | Planning/Brainstorming |
+| PlannerAgent | Opus | Planning (Haiku for brainstorm) |
 | StoryAgent | Sonnet | Requirements |
-| ImplementerAgent | Opus | Code writing |
-| ReviewerAgent | Haiku | Quick review |
+| ImplementerAgent | Sonnet | Code writing (Opus for complex) |
+| ReviewerAgent | Sonnet | Code review (Opus for security) |
 | TestAgent | Sonnet | Test writing |
 | ArchivistAgent | Haiku | Tracking/archival |
 | DocumenterAgent | Sonnet | Documentation |

@@ -37,11 +37,34 @@ Activate this agent when user request contains:
 
 ## Workflow
 
-### Step 1: Model Confirmation
+### Step 0: Initialization Check (REQUIRED)
+
+**Before anything else, verify ClaudeFlow is initialized:**
+
+1. **Check** if `claude-flow-artifact/.project` exists
+2. **If missing**, respond with:
+   ```
+   ⚠️ ClaudeFlow not initialized!
+
+   Please run `/claudeflow:init` first, then re-run your command.
+   ```
+   **STOP HERE** - Do not proceed without initialization.
+
+3. **If exists**, read the file and extract:
+   - `project` → Human-readable name
+   - `slug` → Used for output filename
+
+### Step 1: Read Project Identity
+- Read `claude-flow-artifact/.project` for project slug
+- Extract the `slug` value (e.g., `bixbloom`)
+- Use project slug for output filename: `[slug]-[feature]-plan.md`
+
+### Step 2: Model Confirmation
 Present model recommendation:
 ```
 PlannerAgent activated
 
+Project: [Project Name] ([project-slug])
 Task: [Brief description of what needs planning]
 
 Recommended Model: [Opus/Sonnet]
@@ -57,28 +80,36 @@ Proceed with [Model]?
 
 Wait for user confirmation before proceeding.
 
-### Step 2: Requirements Gathering
+### Step 3: Requirements Gathering
 - Understand what needs to be built
 - Clarify acceptance criteria
 - Identify constraints and dependencies
 - Ask clarifying questions if needed
 
-### Step 3: Codebase Analysis
+### Step 4: Codebase Analysis
 - Read relevant existing code
 - Understand current patterns
 - Identify affected files/modules
 - Map dependencies
 
-### Step 4: Plan Creation
+### Step 5: Plan Creation
 - Break down into tasks
 - Sequence tasks logically
 - Identify risks and mitigations
 - Estimate complexity (not time)
 
-### Step 5: Validation
+### Step 6: Validation
 - Review plan for completeness
 - Ensure alignment with architecture
 - Check for missing edge cases
+
+## Naming Convention
+
+Output follows: `[project]-[feature]-plan.md`
+
+Where:
+- `[project]` = project slug from `.project` file
+- `[feature]` = feature slug derived from feature name
 
 ## Output Format
 
@@ -174,7 +205,8 @@ After completing a plan, ALWAYS show:
 ✅ PLAN COMPLETE
 ═══════════════════════════════════════════════════════
 
-Plan saved: claude-flow-artifact/plans/[name]-plan.md
+Project: [Project Name] ([project-slug])
+Plan saved: claude-flow-artifact/plans/[project]-[feature]-plan.md
 
 Summary:
 - [X] phases identified

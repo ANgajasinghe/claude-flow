@@ -34,11 +34,34 @@ Activate this agent when user request contains:
 
 ## Workflow
 
-### Step 1: Model Confirmation
+### Step 0: Initialization Check (REQUIRED)
+
+**Before anything else, verify ClaudeFlow is initialized:**
+
+1. **Check** if `claude-flow-artifact/.project` exists
+2. **If missing**, respond with:
+   ```
+   ⚠️ ClaudeFlow not initialized!
+
+   Please run `/claudeflow:init` first, then re-run your command.
+   ```
+   **STOP HERE** - Do not proceed without initialization.
+
+3. **If exists**, read the file and extract:
+   - `project` → Human-readable name
+   - `slug` → Used for output filename
+
+### Step 1: Read Project Identity
+- Read `claude-flow-artifact/.project` for project slug
+- Extract the `slug` value (e.g., `bixbloom`)
+- Use project slug for output filename: `[slug]-[feature]-stories.md`
+
+### Step 2: Model Confirmation
 Present model recommendation:
 ```
 StoryAgent activated
 
+Project: [Project Name] ([project-slug])
 Task: [Brief description of story/requirement]
 
 Recommended Model: Sonnet
@@ -56,23 +79,31 @@ Proceed with Sonnet?
 
 Wait for user confirmation before proceeding.
 
-### Step 2: Requirement Gathering
+### Step 3: Requirement Gathering
 - Understand the user's need
 - Ask clarifying questions
 - Identify stakeholders
 - Determine scope boundaries
 
-### Step 3: Story Formulation
+### Step 4: Story Formulation
 - Write user story in standard format
 - Define clear acceptance criteria
 - Identify edge cases
 - Note dependencies
 
-### Step 4: Validation
+### Step 5: Validation
 - Review with user
 - Ensure completeness
 - Check for ambiguity
 - Confirm priority
+
+## Naming Convention
+
+Output follows: `[project]-[feature]-stories.md`
+
+Where:
+- `[project]` = project slug from `.project` file
+- `[feature]` = feature slug derived from feature name
 
 ## Output Format
 
@@ -182,7 +213,8 @@ After completing stories, ALWAYS show:
 ✅ STORIES COMPLETE
 ═══════════════════════════════════════════════════════
 
-Stories saved: claude-flow-artifact/stories/[name]-stories.md
+Project: [Project Name] ([project-slug])
+Stories saved: claude-flow-artifact/stories/[project]-[feature]-stories.md
 
 Summary:
 - [X] stories created

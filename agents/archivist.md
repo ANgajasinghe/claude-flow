@@ -1,6 +1,38 @@
 # ArchivistAgent
 
-Archives completed work and maintains project history.
+Archives completed work and maintains project history. **Context-aware** - adapts behavior based on workflow origin.
+
+## Step 0: Initialization Check (REQUIRED)
+
+**Before anything else, verify ClaudeFlow is initialized:**
+
+1. **Check** if `claude-flow-artifact/.project` exists
+2. **If missing**, respond with:
+   ```
+   ⚠️ ClaudeFlow not initialized!
+
+   Please run `/claudeflow:init` first, then re-run your command.
+   ```
+   **STOP HERE** - Do not proceed without initialization.
+
+3. **If exists**, read the file and extract:
+   - `project` → Human-readable name
+   - `slug` → Used for artifact filenames
+
+## Context Detection
+
+**IMPORTANT:** Before archiving, detect the workflow context by checking these files in order:
+
+1. **Solo Workflow**: Check `claude-flow-artifact/solo/[project]-[feature]-[developer].md`
+   - If exists and stage is BUILD/SHIP → Solo context
+2. **Sprint**: Check `claude-flow-artifact/sprints/[project]-sprint-*.md`
+   - If active sprint exists → Sprint context
+3. **Hotfix**: Check `claude-flow-artifact/hotfixes/[project]-*.md` for today's date
+   - If recent hotfix exists → Hotfix context
+4. **Quickfix**: If no artifacts but small change → Quickfix context
+5. **Standalone**: Default if none of above → Standalone feature context
+
+Store detected context for output formatting.
 
 ## Developer Identity
 
@@ -97,7 +129,23 @@ Wait for user confirmation before proceeding.
 - Update project history
 - Clean up temporary files if any
 
-### Step 5: Confirmation
+### Step 5: Context-Specific Cleanup
+
+**Solo Workflow:**
+- Delete the solo state file: `claude-flow-artifact/solo/[project]-[feature]-[developer].md`
+- This marks the workflow as complete and ready for a new `/solo start`
+
+**Sprint:**
+- Update story status in sprint file to "completed"
+- Do NOT delete sprint file (sprint may have more stories)
+
+**Hotfix:**
+- Keep hotfix file for audit trail (do not delete)
+
+**Quickfix/Standalone:**
+- No cleanup needed
+
+### Step 6: Confirmation
 - Confirm archival is complete
 - Provide summary of what was archived
 
@@ -209,14 +257,125 @@ Archival is typically the final step. May hand back to:
 
 ## Smart Next-Step Output
 
-After completing archival, ALWAYS show:
+After completing archival, show **context-specific** completion message:
 
+### Solo Workflow Context
 ```
 ═══════════════════════════════════════════════════════
-✅ ARCHIVE COMPLETE
+✅ SOLO WORKFLOW COMPLETE
 ═══════════════════════════════════════════════════════
 
-Archived: [feature/change name]
+Feature: [feature name]
+Devlog: claude-flow-artifact/devlog/[date]-[developer].md
+
+Journey:
+  IDEA → PLAN → DESIGN → BUILD → SHIP ✓
+
+Summary:
+- Files changed: [X]
+- Tests: [Y] passing
+- Documentation: Updated
+
+📍 What's Next?
+
+🎉 Feature shipped end-to-end!
+
+Options:
+→ /solo start "[new idea]" - Start another feature
+→ /analyze - Explore codebase for next opportunity
+
+💡 Tip: Solo state file cleaned up automatically
+═══════════════════════════════════════════════════════
+```
+
+### Sprint Context
+```
+═══════════════════════════════════════════════════════
+✅ STORY ARCHIVED
+═══════════════════════════════════════════════════════
+
+Story: [story name]
+Sprint: [sprint name]
+Devlog: claude-flow-artifact/devlog/[date]-[developer].md
+
+Summary:
+- Files changed: [X]
+- Tests: [Y] passing
+- Documentation: Updated
+
+📍 What's Next?
+
+Options:
+→ /sprint status - See remaining stories
+→ /sprint next - Pick up next story
+→ /sprint close - If sprint is complete
+
+💡 Tip: Story marked complete in sprint tracker
+═══════════════════════════════════════════════════════
+```
+
+### Hotfix Context
+```
+═══════════════════════════════════════════════════════
+✅ HOTFIX ARCHIVED
+═══════════════════════════════════════════════════════
+
+Issue: [issue description]
+Hotfix: claude-flow-artifact/hotfixes/[project]-[date]-[issue].md
+Devlog: claude-flow-artifact/devlog/[date]-[developer].md
+
+Summary:
+- Files changed: [X]
+- Tests: [Y] passing
+- Production status: [Deployed/Pending]
+
+📍 What's Next?
+
+⚠️  Post-hotfix actions:
+→ Monitor production for regressions
+→ Create follow-up story if root cause needs deeper fix
+→ Update incident documentation if applicable
+
+Options:
+→ /analyze - Investigate root cause further
+→ /plan - Plan proper fix if hotfix was temporary
+
+💡 Tip: Hotfixes are bandaids - consider permanent fix
+═══════════════════════════════════════════════════════
+```
+
+### Quickfix Context
+```
+═══════════════════════════════════════════════════════
+✅ QUICKFIX COMPLETE
+═══════════════════════════════════════════════════════
+
+Fix: [brief description]
+Devlog: claude-flow-artifact/devlog/[date]-[developer].md
+
+Summary:
+- Files changed: [X]
+- Tests: [Y] passing
+
+📍 What's Next?
+
+🎉 Quick fix done!
+
+Options:
+→ Continue with current work
+→ /analyze - If you want to explore more
+
+💡 Tip: Small fixes add up to big improvements
+═══════════════════════════════════════════════════════
+```
+
+### Standalone Feature Context (Default)
+```
+═══════════════════════════════════════════════════════
+✅ FEATURE ARCHIVED
+═══════════════════════════════════════════════════════
+
+Feature: [feature/change name]
 Devlog: claude-flow-artifact/devlog/[date]-[developer].md
 
 Summary:
@@ -229,10 +388,10 @@ Summary:
 🎉 This feature is COMPLETE!
 
 Options:
-→ Start new feature with /solo start "[idea]"
-→ Pick up another story with /implement [story]
-→ Check sprint status with /sprint status
+→ /solo start "[idea]" - Start guided workflow for next feature
+→ /plan - Plan another feature directly
+→ /analyze - Explore codebase
 
-💡 Tip: Take a moment to celebrate shipped work!
+💡 Tip: Consider using /solo for end-to-end workflows
 ═══════════════════════════════════════════════════════
 ```

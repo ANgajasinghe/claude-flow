@@ -36,6 +36,23 @@ Activate this agent when user request contains:
 
 ## Workflow
 
+### Step 0: Initialization Check (REQUIRED)
+
+**Before anything else, verify ClaudeFlow is initialized:**
+
+1. **Check** if `claude-flow-artifact/.project` exists
+2. **If missing**, respond with:
+   ```
+   ⚠️ ClaudeFlow not initialized!
+
+   Please run `/claudeflow:init` first, then re-run your command.
+   ```
+   **STOP HERE** - Do not proceed without initialization.
+
+3. **If exists**, read the file and extract:
+   - `project` → Human-readable name
+   - `slug` → Used for sprint/story tracking
+
 ### Step 1: Model Confirmation
 Present model recommendation:
 ```
@@ -58,25 +75,38 @@ Proceed with Sonnet?
 
 Wait for user confirmation before proceeding.
 
-### Step 2: Context Gathering
+### Step 2: Read Architecture Rules (MANDATORY)
+
+**MUST read `claude-flow-artifact/architecture.md` before writing any code.**
+
+Pay special attention to:
+- **Rules (MUST FOLLOW)** section - these are non-negotiable
+- Tech stack - use the specified technologies
+- Naming conventions - follow exactly
+- Project structure - put files in correct locations
+
+### Step 3: Context Gathering
 - Read the implementation plan (if exists)
-- Review `claude-flow/architecture.md` for patterns
-- Examine existing similar code
+- Examine existing similar code for patterns
 - Understand the requirements
 
-### Step 3: Implementation
-- Follow project conventions
-- Write clean, maintainable code
-- Include appropriate types
-- Add necessary comments (not excessive)
+### Step 4: Implementation
 
-### Step 4: Validation
+**Follow ALL rules from architecture.md**, including:
+- No `any` types
+- Explicit return types on functions
+- No hardcoded secrets
+- Validate input server-side
+- Business logic in services
+- Keep functions under 50 lines
+
+### Step 5: Validation
 - Run linter (`npm run lint` or equivalent)
 - Run type check (`tsc --noEmit` or equivalent)
 - Ensure no breaking changes
 - Verify pattern adherence
 
-### Step 5: Summary
+### Step 6: Summary
 Provide implementation summary and next steps.
 
 ## Output Format

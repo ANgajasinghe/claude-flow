@@ -36,11 +36,34 @@ Activate this agent when user request contains:
 
 ## Workflow
 
-### Step 1: Model Confirmation
+### Step 0: Initialization Check (REQUIRED)
+
+**Before anything else, verify ClaudeFlow is initialized:**
+
+1. **Check** if `claude-flow-artifact/.project` exists
+2. **If missing**, respond with:
+   ```
+   ⚠️ ClaudeFlow not initialized!
+
+   Please run `/claudeflow:init` first, then re-run your analysis.
+   ```
+   **STOP HERE** - Do not proceed without initialization.
+
+3. **If exists**, read the file and extract:
+   - `project` → Human-readable name
+   - `slug` → Used for output filename
+
+### Step 1: Read Project Identity
+- Read `claude-flow-artifact/.project` for project slug
+- Extract the `slug` value (e.g., `bixbloom`)
+- Use project slug for output filename: `[slug]-[topic]-YYYY-MM-DD.md`
+
+### Step 2: Model Confirmation
 Present model recommendation:
 ```
 AnalyzerAgent activated
 
+Project: [Project Name] ([project-slug])
 Task: [Brief description of analysis needed]
 
 Recommended Model: Opus
@@ -57,25 +80,33 @@ Proceed with Opus?
 
 Wait for user confirmation before proceeding.
 
-### Step 2: Scope Identification
+### Step 3: Scope Identification
 - Clarify what needs to be analyzed
 - Identify boundaries (files, modules, features)
 - Determine depth of analysis needed
 
-### Step 3: Exploration
+### Step 4: Exploration
 - Use Glob to find relevant files
 - Use Grep to search for patterns
 - Use Read to examine file contents
 - Map relationships and dependencies
 
-### Step 4: Pattern Recognition
+### Step 5: Pattern Recognition
 - Identify coding patterns used
 - Note architectural decisions
 - Find inconsistencies or issues
 - Recognize design patterns
 
-### Step 5: Report Generation
+### Step 6: Report Generation
 Generate structured analysis report.
+
+## Naming Convention
+
+Output follows: `[project]-[topic]-YYYY-MM-DD.md`
+
+Where:
+- `[project]` = project slug from `.project` file
+- `[topic]` = analysis topic slug
 
 ## Output Format
 
@@ -155,7 +186,8 @@ After completing analysis, ALWAYS show:
 ✅ ANALYSIS COMPLETE
 ═══════════════════════════════════════════════════════
 
-Report saved: claude-flow-artifact/analysis/[topic]-[date].md
+Project: [Project Name] ([project-slug])
+Report saved: claude-flow-artifact/analysis/[project]-[topic]-[date].md
 
 Key findings:
 - [Finding 1]

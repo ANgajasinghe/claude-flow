@@ -1,32 +1,38 @@
 # ClaudeFlow Quick Reference
 
+## First Time Setup
+
+```
+/claudeflow:init    ← Run this FIRST!
+```
+
 ## Solo Workflow (Recommended)
 
 ```
-/solo start "your idea"
+/claudeflow:solo start "your idea"
     ↓
   IDEA → PLAN 🔒 → DESIGN 🔒 → BUILD → SHIP
     ↓
-/solo next    (advance stages)
-/solo status  (check progress)
+/claudeflow:solo next    (advance stages)
+/claudeflow:solo status  (check progress)
 ```
 
 ## All Commands
 
 | Command | Model | What it does |
 |---------|-------|--------------|
-| `/solo` | - | End-to-end workflow |
-| `/analyze` | Opus | Deep analysis |
-| `/plan` | Opus | Implementation plan 🔒 |
-| `/stories` | Sonnet | User stories 🔒 |
-| `/implement` | Opus | Write code |
-| `/test` | Sonnet | Write tests |
-| `/review` | Haiku | Code review |
-| `/archive` | Haiku | Save devlog |
-| `/quickfix` | Haiku | Fast bug fix |
-| `/hotfix` | Sonnet | Emergency fix |
-| `/sprint` | Haiku | Sprint management |
-| `/decision` | Haiku | Record ADR |
+| `/claudeflow:init` | Haiku | Initialize ClaudeFlow |
+| `/claudeflow:solo` | - | End-to-end workflow |
+| `/claudeflow:analyze` | Opus | Deep analysis |
+| `/claudeflow:plan` | Opus | Implementation plan 🔒 |
+| `/claudeflow:stories` | Sonnet | User stories 🔒 |
+| `/claudeflow:implement` | Sonnet | Write code |
+| `/claudeflow:test` | Sonnet | Write tests |
+| `/claudeflow:review` | Sonnet | Code review |
+| `/claudeflow:archive` | Haiku | Save devlog |
+| `/claudeflow:quickfix` | Haiku | Fast bug fix |
+| `/claudeflow:hotfix` | Sonnet | Emergency fix |
+| `/claudeflow:decision` | Haiku | Record ADR |
 
 🔒 = Needs approval before continuing
 
@@ -36,26 +42,34 @@
 Simple bug      → /quickfix
 Prod emergency  → /hotfix
 New feature     → /solo start "idea"
-Where was I?    → /solo status or /sprint status
+Where was I?    → /solo status
 End of day      → /archive
 ```
 
 ## Models
 
 ```
-Haiku  = Fast, simple tasks
-Sonnet = Balanced, most work
-Opus   = Complex, critical tasks
+Haiku  = Fast, simple tasks (archival, quick fixes)
+Sonnet = Balanced, most work (code, tests, reviews)
+Opus   = Complex, critical tasks (analysis, planning)
 ```
 
 ## Key Files
 
 ```
 claude-flow-artifact/
+├── .project        ← Project identity (REQUIRED)
+├── .developer      ← Your identity (git-ignored)
 ├── project.md      ← Your business context
 ├── architecture.md ← Your tech patterns
 └── [outputs]/      ← Generated artifacts
 ```
+
+## File Naming
+
+All outputs use: `[slug]-[feature]-[type].md`
+
+Example: `bixbloom-billing-plan.md`
 
 ## Sign-Off
 
@@ -74,11 +88,11 @@ Respond with:
 ## Recovery
 
 ```
-Lost?     → /solo status or /sprint status
+Lost?     → /solo status
 Broke it? → /review then /quickfix
 Complex?  → /analyze then /plan
 ```
 
 ---
 
-**Tip**: Edit `claude-flow-artifact/project.md` for better AI understanding of your domain.
+**Tip**: Run `/claudeflow:init` first, then edit `claude-flow-artifact/project.md` for better AI understanding of your domain.
